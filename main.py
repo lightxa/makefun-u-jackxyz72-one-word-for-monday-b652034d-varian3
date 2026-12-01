@@ -30,18 +30,47 @@ Pure standard library, deterministic, no network at runtime.
 
 import os
 
+# --- constants -----------------------------------------------------------
+
 WORD = "Firstday"
+
+MIN_LENGTH = 1
+MAX_LENGTH = 20
+
+
+# --- validation ----------------------------------------------------------
+
+
+def word_is_valid(word: str) -> bool:
+    """True when the word fits the kit gate.
+
+    The gate is UTF-8 text of 1 to 20 characters, a single word with
+    no spaces, and not only whitespace: an empty string, a word with
+    a space in it, or a word outside the length range is rejected.
+    """
+    return bool(word) and " " not in word and MIN_LENGTH <= len(word) <= MAX_LENGTH
+
+
+# --- writer --------------------------------------------------------------
+
+
+def output_path() -> str:
+    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+    return os.path.join(output_dir, "entry.txt")
+
+
+def write_entry() -> None:
+    word = WORD.strip()
+    if not word_is_valid(word):
+        raise ValueError("entry word must be a single word of 1 to 20 characters")
+    path = output_path()
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write(word)
 
 
 def main() -> None:
-    word = WORD.strip()
-    if not word or " " in word or not (1 <= len(word) <= 20):
-        raise ValueError("entry word must be a single word of 1 to 20 characters")
-    output_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
-    output_path = os.path.join(output_dir, "entry.txt")
-    os.makedirs(output_dir, exist_ok=True)
-    with open(output_path, "w", encoding="utf-8") as handle:
-        handle.write(word)
+    write_entry()
 
 
 if __name__ == "__main__":
